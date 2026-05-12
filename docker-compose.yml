@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  yt-downloader:
+    build: .
+    container_name: yt_downloader_container
+    ports:
+      - "5000:5000"
+    volumes:
+      # Маппинг: папка 'downloads' на вашем ПК будет связана с папкой в контейнере
+      - ./downloads:/app/downloads
+    restart: always

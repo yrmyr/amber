@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Downloader</title>
+    <style>
+        /* Базовые переменные в стиле Cobalt */
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --surface-hover: #2a2a2a;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --accent: #ffffff;
+            --accent-text: #000000;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        /* Единый блок для инпута и кнопки */
+        .input-group {
+            display: flex;
+            background-color: var(--surface-color);
+            border-radius: 999px;
+            padding: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s;
+        }
+
+        .input-group:focus-within {
+            background-color: var(--surface-hover);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 0 20px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-icon {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            border-radius: 999px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-icon:hover {
+            transform: scale(0.95);
+            background-color: #e0e0e0;
+        }
+
+        .btn-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Блок с результатами */
+        #videoData {
+            display: none;
+            margin-top: 30px;
+            background-color: var(--surface-color);
+            border-radius: 24px;
+            padding: 20px;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        img.thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            background-color: #000;
+        }
+
+        h4 {
+            margin: 0 0 20px 0;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--surface-hover);
+            border-radius: 12px;
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
+            cursor: pointer;
+            appearance: none; /* Убираем стандартную стрелочку ОС */
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px top 50%;
+            background-size: 12px auto;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-full:hover {
+            background-color: #e0e0e0;
+            transform: scale(0.98);
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        /* Анимации и лоадеры */
+        .status-text {
+            display: none;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1><b>amber.tool   </b></h1>
+        
+        <!-- Поисковая строка -->
+        <div class="input-group">
+            <input type="text" id="urlInput" placeholder="вставьте ссылку..." required autocomplete="off">
+            <button id="getInfoBtn" class="btn-icon" onclick="getVideoInfo()" aria-label="Поиск">
+                <!-- SVG иконка стрелочки -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="status-text" id="infoLoader">анализируем видео...</div>
+
+        <!-- Карточка видео -->
+        <div id="videoData">
+            <img id="videoThumb" class="thumbnail" src="" alt="Превью">
+            <h4 id="videoTitle">Название видео</h4>
+            
+            <form action="/download" method="POST" onsubmit="showDownloadLoader()">
+                <input type="hidden" name="url" id="hiddenUrl">
+                <select name="format_id" id="formatSelect"></select>
+                <button type="submit" id="downloadBtn" class="btn-full">Скачать</button>
+            </form>
+            <div class="note">Для высоких разрешений скачивание и склейка могут занять некоторое время.</div>
+            <div class="status-text" id="downloadLoader">подготавливаем файл (идет склейка)...</div>
+        </div>
+    </div>
+
+    <script>
+        async function getVideoInfo() {
+            const url = document.getElementById('urlInput').value;
+            if (!url) return;
+
+            const btn = document.getElementById('getInfoBtn');
+            const loader = document.getElementById('infoLoader');
+            const videoData = document.getElementById('videoData');
+
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.5';
+            loader.style.display = 'block';
+            videoData.style.display = 'none';
+
+            try {
+                const response = await fetch('/get_info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+                
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById('videoThumb').src = data.thumbnail;
+                    document.getElementById('videoTitle').textContent = data.title;
+                    document.getElementById('hiddenUrl').value = url;
+
+                    const select = document.getElementById('formatSelect');
+                    select.innerHTML = '';
+                    
+                    if (data.formats.length === 0) {
+                        alert('Не найдено подходящих форматов.');
+                    } else {
+                        data.formats.forEach(f => {
+                            const option = document.createElement('option');
+                            option.value = f.format_id;
+                            option.textContent = `${f.resolution} — ${f.size}`;
+                            select.appendChild(option);
+                        });
+                        videoData.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка соединения с сервером');
+            }
+
+            btn.style.pointerEvents = 'auto';
+            btn.style.opacity = '1';
+            loader.style.display = 'none';
+        }
+
+        function showDownloadLoader() {
+            const btn = document.getElementById('downloadBtn');
+            const loader = document.getElementById('downloadLoader');
+            
+            btn.style.display = 'none';
+            loader.style.display = 'block';
+            
+            // Возвращаем кнопку обратно через 20 секунд
+            setTimeout(() => {
+                btn.style.display = 'block';
+                loader.style.display = 'none';
+            }, 20000);
+        }
+    </script>
+
+</body>
+</html>
